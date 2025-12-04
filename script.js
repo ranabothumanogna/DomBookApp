@@ -1,56 +1,69 @@
-body {
-  font-family: Arial, sans-serif;
-  text-align: center;
-  margin: 20px;
+let books = [];
+const bookList = document.getElementById("bookList");
+const bookForm = document.getElementById("bookForm");
+const sortAscBtn = document.getElementById("sortAsc");
+const sortDescBtn = document.getElementById("sortDesc");
+const filterCategory = document.getElementById("filterCategory");
+
+const imageUrl = "https://m.media-amazon.com/images/I/71ZB18P3inL._SY522_.jpg";
+
+// Add Book
+bookForm.addEventListener("submit", function(e) {
+  e.preventDefault();
+  const title = document.getElementById("title").value;
+  const author = document.getElementById("author").value;
+  const category = document.getElementById("category").value;
+
+  const book = { title, author, category, imageUrl };
+  books.push(book);
+  renderBooks(books);
+
+  bookForm.reset();
+});
+
+// Render Books
+function renderBooks(bookArray) {
+  bookList.innerHTML = "";
+  bookArray.forEach((book, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <img src="${book.imageUrl}" alt="Book Image">
+      <h3>${book.title}</h3>
+      <p><strong>Author:</strong> ${book.author}</p>
+      <p><strong>Category:</strong> ${book.category}</p>
+      <button class="deleteBtn" onclick="deleteBook(${index})">Delete</button>
+    `;
+    bookList.appendChild(card);
+  });
 }
 
-form {
-  margin-bottom: 20px;
+// Delete Book
+function deleteBook(index) {
+  books.splice(index, 1);
+  renderBooks(books);
 }
 
-input, select, button {
-  margin: 5px;
-  padding: 8px;
-}
+// Sort Ascending
+sortAscBtn.addEventListener("click", () => {
+  books.sort((a, b) => a.title.localeCompare(b.title));
+  renderBooks(books);
+});
 
-.controls {
-  margin: 20px;
-}
+// Sort Descending
+sortDescBtn.addEventListener("click", () => {
+  books.sort((a, b) => b.title.localeCompare(a.title));
+  renderBooks(books);
+});
 
-.grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.card {
-  width: 200px;
-  border: 1px solid #ddd;
-  border-radius: 5px;
-  margin: 10px;
-  padding: 10px;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
-
-.card img {
-  width: 100%;
-  height: 150px;
-  object-fit: cover;
-}
-
-.card h3 {
-  margin: 5px 0;
-}
-
-.card p {
-  margin: 2px 0;
-}
-
-.deleteBtn {
-  background: red;
-  color: white;
-  border: none;
-  padding: 5px;
-  cursor: pointer;
-  margin-top: 5px;
-}
+// Filter by Category
+filterCategory.addEventListener("change", () => {
+  const selected = filterCategory.value;
+  if (selected === "All") {
+    renderBooks(books);
+  } else {
+    const filtered = books.filter(book => book.category === selected);
+    renderBooks(filtered);
+  }
+});
